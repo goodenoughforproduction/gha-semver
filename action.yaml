@@ -1,0 +1,43 @@
+name: Extract SemVer
+description: Extracts a semantic version string from a branch or tag name.
+inputs:
+  source:
+    description: Where to extract the version from. Must be 'branch' or 'tag'.
+    required: true
+  value:
+    description: >-
+      Branch or tag name to parse. Defaults to the current ref name
+      (github.ref_name). Full refs (refs/heads/..., refs/tags/...) are accepted.
+    required: false
+    default: ${{ github.ref_name }}
+outputs:
+  version:
+    description: Full version without a leading 'v', e.g. 1.2.3-rc.1+build.5
+    value: ${{ steps.extract.outputs.version }}
+  major:
+    description: Major version number.
+    value: ${{ steps.extract.outputs.major }}
+  minor:
+    description: Minor version number.
+    value: ${{ steps.extract.outputs.minor }}
+  patch:
+    description: Patch version number.
+    value: ${{ steps.extract.outputs.patch }}
+  prerelease:
+    description: Pre-release identifier, empty if none.
+    value: ${{ steps.extract.outputs.prerelease }}
+  build:
+    description: Build metadata, empty if none.
+    value: ${{ steps.extract.outputs.build }}
+runs:
+  using: composite
+  steps:
+    - name: Setup Nushell
+      uses: goodenoughforproduction/gha-setup-nushell@main
+    - name: Extract semver
+      id: extract
+      shell: bash
+      env:
+        SEMVER_SOURCE: ${{ inputs.source }}
+        SEMVER_VALUE: ${{ inputs.value }}
+      run: nu "${{ github.action_path }}/scripts/extract-semver.nu"
