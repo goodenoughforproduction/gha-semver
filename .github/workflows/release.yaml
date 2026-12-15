@@ -24,49 +24,8 @@ jobs:
         with:
           source: branch
 
-      - name: Touch RELEASE_NOTES.md
-        run: touch RELEASE_NOTES.md
-
-      - name: Generate release notes
-        id: cliff
-        uses: orhun/git-cliff-action@v4
-        with:
-          config: cliff.toml
-          args: --unreleased --tag ${{ steps.semver.outputs.version }} --strip header
-        env:
-          OUTPUT: RELEASE_NOTES.md
-          # GITHUB_REPO: ${{ github.repository }}
-
       - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
-          VERSION: ${{ steps.semver.outputs.version }}
-          MAJOR: ${{ steps.semver.outputs.major }}
-        run: |
-          set -euo pipefail
-          gh release create v$VERSION --notes-file $NOTES_FILE
-
-      - name: Deleting Major GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
-          VERSION: ${{ steps.semver.outputs.version }}
-          MAJOR: ${{ steps.semver.outputs.major }}
-        run: |
-          set -euo pipefail
-          if gh release view "v$MAJOR" > /dev/null 2>&1; then
-            gh release delete v$MAJOR --cleanup-tag -y
-          else
-            echo "major release is not yet created: skipping removal step."
-          fi
-
-      - name: Recreate Major GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
-          VERSION: ${{ steps.semver.outputs.version }}
-          MAJOR: ${{ steps.semver.outputs.major }}
-        run: |
-          set -euo pipefail
-          gh release create "v$MAJOR" --notes-file "$NOTES_FILE"
+        uses: goodenoughforproduction/gha-github-release@v1
+        with:
+          version: v${{ steps.semver.outputs.version }}
+          recreate-major-version: true
