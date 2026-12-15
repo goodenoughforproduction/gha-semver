@@ -35,7 +35,7 @@ jobs:
           args: --unreleased --tag ${{ steps.semver.outputs.version }} --strip header
         env:
           OUTPUT: RELEASE_NOTES.md
-          GITHUB_REPO: ${{ github.repository }}
+          # GITHUB_REPO: ${{ github.repository }}
 
       - name: Create GitHub release
         env:
