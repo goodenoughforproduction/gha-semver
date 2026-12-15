@@ -30,35 +30,12 @@ jobs:
         with:
           source: branch
 
-      - name: Resolve release version
-        id: version
-        env:
-          MAJOR_OVERRIDE: ${{ inputs.major }}
-          MAJOR: ${{ steps.semver.outputs.major }}
-          MINOR: ${{ steps.semver.outputs.minor }}
-          PATCH: ${{ steps.semver.outputs.patch }}
-          PRERELEASE: ${{ steps.semver.outputs.prerelease }}
-          BUILD: ${{ steps.semver.outputs.build }}
-        run: |
-          set -euo pipefail
-          major="${MAJOR_OVERRIDE:-$MAJOR}"
-          if ! [[ "$major" =~ ^(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Invalid major version override: '$major'"
-            exit 1
-          fi
-          version="${major}.${MINOR}.${PATCH}"
-          [ -n "$PRERELEASE" ] && version="${version}-${PRERELEASE}"
-          [ -n "$BUILD" ] && version="${version}+${BUILD}"
-          echo "version=${version}" >> "$GITHUB_OUTPUT"
-          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$([ -n "$PRERELEASE" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-
       - name: Generate release notes
         id: cliff
         uses: orhun/git-cliff-action@v4
         with:
           config: cliff.toml
-          args: --unreleased --tag ${{ steps.version.outputs.tag }} --strip header
+          # args: --unreleased --tag ${{ steps.version.outputs.tag }} --strip header
         env:
           OUTPUT: RELEASE_NOTES.md
           GITHUB_REPO: ${{ github.repository }}
@@ -66,11 +43,33 @@ jobs:
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
           NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          VERSION: ${{ steps.semver.outputs.version }}
+          MAJOR: ${{ steps.semver.outputs.major }}
         run: |
           set -euo pipefail
-          args=(--target "$GITHUB_SHA" --title "$TAG" --notes-file "$NOTES_FILE")
-          [ "$PRERELEASE" = "true" ] && args+=(--prerelease)
-          gh release create "$TAG" "${args[@]}"
+          gh release create v$VERSION --notes-file $NOTES_FILE
+
+      - name: Deleting Major GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
+          VERSION: ${{ steps.semver.outputs.version }}
+          MAJOR: ${{ steps.semver.outputs.major }}
+        run: |
+          set -euo pipefail
+          if gh release view "v$MAJOR" > /dev/null 2>&1; then
+            gh release delete v$MAJOR -y
+          else
+            echo "major release is not yet created: skipping removal step."
+          fi
+
+      - name: Recreate Major GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTES_FILE: ${{ steps.cliff.outputs.changelog }}
+          VERSION: ${{ steps.semver.outputs.version }}
+          MAJOR: ${{ steps.semver.outputs.major }}
+        run: |
+          set -euo pipefail
+          gh release create v$MAJOR --notes-file $NOTES_FILE
