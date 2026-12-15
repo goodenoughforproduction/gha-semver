@@ -1,10 +1,10 @@
-# gh-action-semver
+# gha-semver
 
 Extracts a semantic version from a branch or tag name. Uses Nushell, installed via
 [gha-setup-nushell](https://github.com/goodenoughforproduction/gha-setup-nushell) (Ubuntu runners).
 
 ```yaml
-- uses: goodenoughforproduction/gh-action-semver@main
+- uses: goodenoughforproduction/gha-semver@main
   id: semver
   with:
     source: tag        # 'branch' or 'tag' (required)
