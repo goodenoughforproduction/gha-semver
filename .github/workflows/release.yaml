@@ -24,6 +24,9 @@ jobs:
         with:
           source: branch
 
+      - name: Touch RELEASE_NOTES.md
+        run: touch RELEASE_NOTES.md
+
       - name: Generate release notes
         id: cliff
         uses: orhun/git-cliff-action@v4
