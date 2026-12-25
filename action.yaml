@@ -12,8 +12,11 @@ inputs:
     default: ${{ github.ref_name }}
 outputs:
   version:
-    description: Full version without a leading 'v', e.g. 1.2.3-rc.1+build.5
+    description: Full version, keeping the leading 'v' if present, e.g. v1.2.3-rc.1+build.5
     value: ${{ steps.extract.outputs.version }}
+  unprefixed_version:
+    description: Full version without a leading 'v', e.g. 1.2.3-rc.1+build.5
+    value: ${{ steps.extract.outputs.unprefixed_version }}
   major:
     description: Major version number.
     value: ${{ steps.extract.outputs.major }}

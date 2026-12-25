@@ -46,7 +46,8 @@ def parse-semver [candidate: string]: nothing -> any {
     }
     let m = $matches | first
     {
-        version: ($candidate | str replace --regex '^v' '')
+        version: $candidate
+        unprefixed_version: ($candidate | str replace --regex '^v' '')
         major: $m.major
         minor: $m.minor
         patch: $m.patch
