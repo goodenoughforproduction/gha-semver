@@ -36,11 +36,11 @@ runs:
   using: composite
   steps:
     - name: Setup Nushell
-      uses: goodenoughforproduction/gha-setup-nushell@main
+      uses: hustcer/setup-nu@v3
     - name: Extract semver
       id: extract
-      shell: bash
+      shell: nu {0}
       env:
         SEMVER_SOURCE: ${{ inputs.source }}
         SEMVER_VALUE: ${{ inputs.value }}
-      run: nu "${{ github.action_path }}/scripts/extract-semver.nu"
+      run: nu '${{ github.action_path }}/scripts/extract-semver.nu'
