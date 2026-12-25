@@ -27,5 +27,5 @@ jobs:
       - name: Create GitHub release
         uses: goodenoughforproduction/gha-github-release@v1
         with:
-          version: v${{ steps.semver.outputs.version }}
+          version: ${{ steps.semver.outputs.version }}
           recreate-major-version: true
